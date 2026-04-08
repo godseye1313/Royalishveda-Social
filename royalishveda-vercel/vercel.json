@@ -1,0 +1,25 @@
+{
+  "functions": {
+    "src/app/api/**/*.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/research",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/scheduler",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/analytics",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/auto-escalate",
+      "schedule": "0 12 * * *"
+    }
+  ]
+}

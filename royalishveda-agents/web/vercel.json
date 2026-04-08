@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/trigger-research",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/trigger-karma",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

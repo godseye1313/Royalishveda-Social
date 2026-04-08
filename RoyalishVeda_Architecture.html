@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RoyalishVeda — System Architecture</title>
+<style>
+  :root {
+    --gold: #d4a853;
+    --gold-light: #f0c878;
+    --gold-dim: #8a6a2e;
+    --bg: #0c0a08;
+    --bg2: #141210;
+    --bg3: #1c1814;
+    --bg4: #251f18;
+    --border: #2e2720;
+    --border-gold: #3d3020;
+    --text: #e8dcc8;
+    --text-dim: #8a7a6a;
+    --text-muted: #5a4e42;
+    --green: #4caf7d;
+    --blue: #4a9eff;
+    --purple: #9b59b6;
+    --red: #e74c3c;
+    --orange: #e67e22;
+    --teal: #1abc9c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0c0a08 0%, #1a1208 50%, #0c0a08 100%);
+    border-bottom: 1px solid var(--border-gold);
+    padding: 48px 60px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 200px;
+    background: radial-gradient(ellipse, rgba(212,168,83,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: 42px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    text-shadow: 0 0 40px rgba(212,168,83,0.3);
+  }
+  .header h1 span { color: var(--text-dim); font-size: 28px; }
+  .header-sub {
+    font-size: 15px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .header-badges {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    border: 1px solid;
+  }
+  .badge-green { color: var(--green); border-color: rgba(76,175,125,0.3); background: rgba(76,175,125,0.08); }
+  .badge-gold  { color: var(--gold);  border-color: rgba(212,168,83,0.3);  background: rgba(212,168,83,0.08); }
+  .badge-blue  { color: var(--blue);  border-color: rgba(74,158,255,0.3);  background: rgba(74,158,255,0.08); }
+  .badge-purple{ color: var(--purple);border-color: rgba(155,89,182,0.3);  background: rgba(155,89,182,0.08);}
+  .badge-teal  { color: var(--teal);  border-color: rgba(26,188,156,0.3);  background: rgba(26,188,156,0.08);}
+
+  /* ── Layout ── */
+  .container { max-width: 1300px; margin: 0 auto; padding: 0 40px 80px; }
+
+  .section {
+    margin-top: 60px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--gold);
+  }
+
+  /* ── 3-Layer Visual ── */
+  .layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .layer {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .layer:hover { border-color: var(--border-gold); }
+  .layer-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 28px;
+    cursor: default;
+  }
+  .layer-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .layer-title { font-size: 17px; font-weight: normal; }
+  .layer-subtitle { font-size: 12px; margin-top: 2px; color: var(--text-dim); font-family: 'Courier New', monospace; }
+  .layer-tech {
+    margin-left: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+  .layer-body {
+    padding: 0 28px 20px;
+    display: grid;
+    gap: 10px;
+  }
+  .layer-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .layer-item-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .layer-item-label { font-weight: normal; color: var(--text); margin-bottom: 2px; }
+  .layer-item-desc { color: var(--text-dim); font-size: 12px; font-family: 'Courier New', monospace; }
+
+  .layer-vercel  { background: linear-gradient(180deg, #0f1318 0%, var(--bg) 100%); }
+  .layer-qstash  { background: linear-gradient(180deg, #100f0a 0%, var(--bg) 100%); }
+  .layer-gcr     { background: linear-gradient(180deg, #0a0f10 0%, var(--bg) 100%); }
+  .num-vercel    { background: rgba(74,158,255,0.15); color: var(--blue); border: 1px solid rgba(74,158,255,0.3); }
+  .num-qstash    { background: rgba(212,168,83,0.15); color: var(--gold); border: 1px solid rgba(212,168,83,0.3); }
+  .num-gcr       { background: rgba(26,188,156,0.15); color: var(--teal); border: 1px solid rgba(26,188,156,0.3); }
+
+  .arrow-down {
+    text-align: center;
+    padding: 4px 0;
+    color: var(--border-gold);
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+
+  /* ── Flow Diagram ── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .flow-step {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    position: relative;
+  }
+  .flow-step:not(:last-child) .flow-line {
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background: var(--border);
+  }
+  .flow-node {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    border: 2px solid;
+  }
+  .flow-content {
+    padding: 8px 0 28px;
+    flex: 1;
+  }
+  .flow-title { font-size: 15px; color: var(--text); margin-bottom: 4px; }
+  .flow-desc  { font-size: 13px; color: var(--text-dim); font-family: 'Courier New', monospace; line-height: 1.7; }
+  .flow-tag {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 6px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Agents Grid ── */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .agents-grid { grid-template-columns: 1fr; } }
+  .agent-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+  }
+  .agent-card:hover { transform: translateY(-2px); }
+  .agent-card.research::before { background: linear-gradient(90deg, var(--purple), transparent); }
+  .agent-card.creative::before { background: linear-gradient(90deg, var(--orange), transparent); }
+  .agent-card.manager::before  { background: linear-gradient(90deg, var(--gold), transparent); }
+  .agent-card.scheduler::before{ background: linear-gradient(90deg, var(--teal), transparent); }
+  .agent-card.research:hover { border-color: rgba(155,89,182,0.4); }
+  .agent-card.creative:hover { border-color: rgba(230,126,34,0.4); }
+  .agent-card.manager:hover  { border-color: rgba(212,168,83,0.4); }
+  .agent-card.scheduler:hover{ border-color: rgba(26,188,156,0.4); }
+
+  .agent-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .agent-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .agent-name { font-size: 18px; color: var(--text); }
+  .agent-role { font-size: 11px; font-family: 'Courier New', monospace; color: var(--text-muted); letter-spacing: 1px; margin-top: 2px; }
+  .agent-new  {
+    margin-left: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(212,168,83,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(212,168,83,0.3);
+    letter-spacing: 1px;
+  }
+  .agent-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.7; }
+  .agent-details { display: flex; flex-direction: column; gap: 8px; }
+  .agent-detail {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12px; font-family: 'Courier New', monospace;
+    padding: 8px 12px;
+    background: var(--bg3);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .detail-key { color: var(--text-muted); flex-shrink: 0; min-width: 70px; }
+  .detail-val { color: var(--text); }
+
+  /* ── DB Schema ── */
+  .db-table {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .db-table-header {
+    background: var(--bg3);
+    padding: 14px 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .db-table-header span { color: var(--text-muted); font-size: 11px; margin-left: auto; }
+  .db-cols { display: grid; }
+  .db-col {
+    display: grid;
+    grid-template-columns: 200px 140px 1fr auto;
+    gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .db-col:last-child { border-bottom: none; }
+  .db-col:hover { background: var(--bg3); }
+  .col-name { color: var(--blue); }
+  .col-type { color: var(--purple); }
+  .col-desc { color: var(--text-dim); }
+  .col-tag  {
+    font-size: 10px; padding: 2px 7px; border-radius: 3px; text-align: center;
+    white-space: nowrap;
+  }
+  .tag-new  { background: rgba(212,168,83,0.15); color: var(--gold);  border: 1px solid rgba(212,168,83,0.25); }
+  .tag-pk   { background: rgba(76,175,125,0.12);  color: var(--green); border: 1px solid rgba(76,175,125,0.25); }
+  .tag-fk   { background: rgba(74,158,255,0.12);  color: var(--blue);  border: 1px solid rgba(74,158,255,0.25); }
+  .tag-idx  { background: rgba(155,89,182,0.12);  color: var(--purple);border: 1px solid rgba(155,89,182,0.25); }
+
+  /* ── Tech Stack ── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
+  .tech-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-color 0.2s;
+  }
+  .tech-card:hover { border-color: var(--border-gold); }
+  .tech-category {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .tech-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .tech-dot  { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .tech-name { font-size: 13px; color: var(--text); }
+  .tech-note { font-size: 11px; font-family: 'Courier New', monospace; color: var(--text-muted); }
+
+  /* ── Env Vars ── */
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .env-grid { grid-template-columns: 1fr; } }
+  .env-group {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .env-group-title {
+    background: var(--bg3);
+    padding: 10px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+  .env-item {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .env-item:last-child { border-bottom: none; }
+  .env-key  { color: var(--blue); flex-shrink: 0; }
+  .env-host { color: var(--text-muted); font-size: 10px; margin-left: auto; white-space: nowrap; }
+
+  /* ── Auth Flow ── */
+  .auth-flow {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+  .auth-step {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    min-width: 160px;
+    text-align: center;
+    font-size: 12px;
+    flex: 1;
+  }
+  .auth-step-icon { font-size: 22px; margin-bottom: 8px; }
+  .auth-step-label { color: var(--text); margin-bottom: 4px; font-size: 13px; }
+  .auth-step-note  { color: var(--text-dim); font-family: 'Courier New', monospace; font-size: 11px; }
+  .auth-arrow {
+    display: flex; align-items: center; padding: 0 8px;
+    color: var(--text-muted); font-size: 18px; flex-shrink: 0;
+  }
+
+  /* ── Platforms ── */
+  .platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .platform-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .platform-icon { font-size: 36px; flex-shrink: 0; }
+  .platform-name { font-size: 20px; margin-bottom: 8px; }
+  .platform-detail {
+    font-size: 12px; font-family: 'Courier New', monospace;
+    color: var(--text-dim); margin-bottom: 4px;
+  }
+  .platform-hours {
+    display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap;
+  }
+  .hour-chip {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  /* ── Slack Card Preview ── */
+  .slack-preview {
+    background: #1a1d21;
+    border: 1px solid #2a2d31;
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .slack-header {
+    background: #222529;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #2a2d31;
+  }
+  .slack-app-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #d4a853, #8a6a2e);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .slack-app-name { color: #e8e8e8; font-family: sans-serif; font-size: 14px; font-weight: 600; }
+  .slack-app-sub  { color: #8e9297; font-family: sans-serif; font-size: 12px; }
+  .slack-body { padding: 20px; }
+  .slack-block-header {
+    font-family: sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #e8e8e8;
+    margin-bottom: 16px;
+  }
+  .slack-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .slack-field-key { font-family: sans-serif; font-size: 11px; font-weight: 700; color: #e8e8e8; margin-bottom: 3px; }
+  .slack-field-val { font-family: sans-serif; font-size: 13px; color: #b9bbbe; }
+  .slack-divider   { border: none; border-top: 1px solid #3f4246; margin: 14px 0; }
+  .slack-caption {
+    background: #222529;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #b9bbbe;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .slack-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .slack-btn {
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: default;
+  }
+  .slack-btn-approve { background: #248046; color: #fff; }
+  .slack-btn-reject  { background: #da3633; color: #fff; }
+  .slack-context { font-family: sans-serif; font-size: 12px; color: #72767d; margin-top: 14px; }
+
+  /* ── Infra boxes ── */
+  .infra-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .infra-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .infra-card-title {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'Courier New', monospace;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .infra-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .infra-line:last-child { border-bottom: none; }
+  .infra-line strong { color: var(--text); }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 80px;
+    padding: 30px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<div class="header">
+  <div class="header-eyebrow">System Architecture Document · v2.0</div>
+  <h1>RoyalishVeda <span>/ Agentic Social Media System</span></h1>
+  <div class="header-sub">4-Agent Autonomous Content Pipeline · Slack Human-in-the-Loop Approval · Google SSO Dashboard</div>
+  <div class="header-badges">
+    <span class="badge badge-blue">Next.js 14 · Vercel</span>
+    <span class="badge badge-gold">Upstash QStash</span>
+    <span class="badge badge-teal">Google Cloud Run</span>
+    <span class="badge badge-green">Supabase PostgreSQL</span>
+    <span class="badge badge-purple">Fal.ai · Kling · Flux</span>
+    <span class="badge badge-gold">Slack godseyeIQ</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ════════════════════ 3-LAYER ARCHITECTURE ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Three-Layer Hybrid Architecture</div>
+
+    <div class="layer-stack">
+
+      <!-- Layer 1: Vercel -->
+      <div class="layer layer-vercel">
+        <div class="layer-header">
+          <div class="layer-num num-vercel">1</div>
+          <div>
+            <div class="layer-title" style="color:var(--blue)">Vercel — Next.js 14 App Router</div>
+            <div class="layer-subtitle">Edge-deployed frontend + API gateway + auth + Slack webhook handler</div>
+          </div>
+          <div class="layer-tech">
+            royalishveda-vercel.vercel.app<br>
+            Node.js · TypeScript · NextAuth v4
+          </div>
+        </div>
+        <div class="layer-body" style="grid-template-columns: repeat(3,1fr)">
+          <div class="layer-item">
+            <div class="layer-item-icon">🔐</div>
+            <div>
+              <div class="layer-item-label">Google SSO Login</div>
+              <div class="layer-item-desc">/login → NextAuth → Google OAuth 2.0<br>Allowlist: sunny@spunkads.com</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">📊</div>
+            <div>
+              <div class="layer-item-label">Dashboard</div>
+              <div class="layer-item-desc">/dashboard — protected by middleware<br>Real-time agent status + approval queue</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">⚡</div>
+            <div>
+              <div class="layer-item-label">Cron Triggers</div>
+              <div class="layer-item-desc">/api/cron/* → QStash → Cloud Run<br>Research: daily · Scheduler: every 15min</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">💬</div>
+            <div>
+              <div class="layer-item-label">Slack Webhook</div>
+              <div class="layer-item-desc">/api/webhooks/slack<br>HMAC-SHA256 signature verification</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">📡</div>
+            <div>
+              <div class="layer-item-label">Agent Status API</div>
+              <div class="layer-item-desc">/api/agents/status<br>Pending approval count + queue data</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">🔄</div>
+            <div>
+              <div class="layer-item-label">QStash Publisher</div>
+              <div class="layer-item-desc">/api/agents/trigger<br>Pushes jobs to Upstash queue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-down">⬇ ⬇ ⬇</div>
+
+      <!-- Layer 2: QStash -->
+      <div class="layer layer-qstash">
+        <div class="layer-header">
+          <div class="layer-num num-qstash">2</div>
+          <div>
+            <div class="layer-title" style="color:var(--gold)">Upstash QStash — Message Queue</div>
+            <div class="layer-subtitle">Durable job queue · retry logic · delay scheduling · signature verification</div>
+          </div>
+          <div class="layer-tech">
+            Serverless HTTP Queue<br>
+            Auto-retry · JWT signed
+          </div>
+        </div>
+        <div class="layer-body" style="grid-template-columns: repeat(3,1fr)">
+          <div class="layer-item">
+            <div class="layer-item-icon">📬</div>
+            <div>
+              <div class="layer-item-label">Job Routing</div>
+              <div class="layer-item-desc">Routes Vercel cron triggers → Cloud Run agent endpoints</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">🔁</div>
+            <div>
+              <div class="layer-item-label">Retry Logic</div>
+              <div class="layer-item-desc">Up to 3 retries with exponential backoff on agent failure</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">🔏</div>
+            <div>
+              <div class="layer-item-label">Signature Verification</div>
+              <div class="layer-item-desc">QSTASH_CURRENT + NEXT_SIGNING_KEY validated on Cloud Run</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-down">⬇ ⬇ ⬇</div>
+
+      <!-- Layer 3: Cloud Run -->
+      <div class="layer layer-gcr">
+        <div class="layer-header">
+          <div class="layer-num num-gcr">3</div>
+          <div>
+            <div class="layer-title" style="color:var(--teal)">Google Cloud Run — Worker Agents</div>
+            <div class="layer-subtitle">Containerised Node.js workers · 3600s timeout · 2 vCPU · 2GB RAM · scale-to-zero</div>
+          </div>
+          <div class="layer-tech">
+            royalishveda-agents-254168096725<br>
+            us-central1 · Docker · Express.js
+          </div>
+        </div>
+        <div class="layer-body" style="grid-template-columns: repeat(2,1fr)">
+          <div class="layer-item">
+            <div class="layer-item-icon">🔬</div>
+            <div>
+              <div class="layer-item-label">POST /agents/research</div>
+              <div class="layer-item-desc">Trend analysis → content briefs → Supabase<br>Platforms: instagram | facebook only</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">🎨</div>
+            <div>
+              <div class="layer-item-label">POST /agents/creative</div>
+              <div class="layer-item-desc">Brief → Gemini prompt → Fal.ai async job<br>Models: Kling 2.1 · Veo 3 · Flux Dev</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">👁️</div>
+            <div>
+              <div class="layer-item-label">POST /agents/manager ✦ NEW</div>
+              <div class="layer-item-desc">Fal.ai ready → pending_approval row → Slack Block Kit card with Approve/Reject buttons</div>
+            </div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-item-icon">📅</div>
+            <div>
+              <div class="layer-item-label">POST /agents/scheduler</div>
+              <div class="layer-item-desc">Finds approved posts due in next 15min → Ayrshare → Instagram + Facebook</div>
+            </div>
+          </div>
+          <div class="layer-item" style="grid-column: span 2">
+            <div class="layer-item-icon">🪝</div>
+            <div>
+              <div class="layer-item-label">POST /webhooks/fal-complete</div>
+              <div class="layer-item-desc">Fal.ai fires this when async media is ready → download → compress (ffmpeg) → Supabase Storage → Manager Agent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════ CONTENT FLOW ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Complete Content Pipeline — End to End</div>
+
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="flow-node" style="background:rgba(155,89,182,0.15);color:var(--purple);border-color:rgba(155,89,182,0.4)">🔬</div>
+        <div class="flow-content">
+          <div class="flow-title">Step 1 — Research Agent fires (daily cron)</div>
+          <div class="flow-desc">
+            Vercel cron → QStash → Cloud Run <code>/agents/research</code><br>
+            Scrapes Apify trends · Perplexity AI analysis · Generates content briefs<br>
+            Writes to <code>content_briefs</code> table with status = <code>pending</code><br>
+            Targets <strong>Instagram</strong> and <strong>Facebook</strong> only (Phase 1)
+          </div>
+          <span class="flow-tag" style="background:rgba(155,89,182,0.12);color:var(--purple);border:1px solid rgba(155,89,182,0.25)">RESEARCH AGENT</span>
+          <span class="flow-tag" style="background:rgba(212,168,83,0.1);color:var(--gold);border:1px solid rgba(212,168,83,0.2)">SUPABASE WRITE</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="flow-node" style="background:rgba(230,126,34,0.15);color:var(--orange);border-color:rgba(230,126,34,0.4)">🎨</div>
+        <div class="flow-content">
+          <div class="flow-title">Step 2 — Creative Agent picks up pending briefs</div>
+          <div class="flow-desc">
+            Cloud Run <code>/agents/creative</code> · Auto-picks up to 3 pending briefs<br>
+            Calls Gemini to craft platform-specific prompts<br>
+            Submits async job to <strong>Fal.ai</strong> (Kling 2.1 for video · Veo 3 · Flux Dev for image)<br>
+            Returns immediately — Fal.ai processes in background (30–120s)
+          </div>
+          <span class="flow-tag" style="background:rgba(230,126,34,0.1);color:var(--orange);border:1px solid rgba(230,126,34,0.2)">CREATIVE AGENT</span>
+          <span class="flow-tag" style="background:rgba(74,158,255,0.1);color:var(--blue);border:1px solid rgba(74,158,255,0.2)">FAL.AI ASYNC</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="flow-node" style="background:rgba(26,188,156,0.15);color:var(--teal);border-color:rgba(26,188,156,0.4)">🪝</div>
+        <div class="flow-content">
+          <div class="flow-title">Step 3 — Fal.ai fires completion webhook</div>
+          <div class="flow-desc">
+            Fal.ai → Cloud Run <code>/webhooks/fal-complete</code><br>
+            Downloads media · ffmpeg compress to platform spec (Instagram ≤ 50MB · Facebook ≤ 100MB)<br>
+            Uploads to Supabase Storage · Updates <code>assets</code> row with <code>storage_url</code><br>
+            Then calls <code>/agents/manager</code> internally with <code>assetId</code>
+          </div>
+          <span class="flow-tag" style="background:rgba(26,188,156,0.1);color:var(--teal);border:1px solid rgba(26,188,156,0.2)">FAL WEBHOOK</span>
+          <span class="flow-tag" style="background:rgba(26,188,156,0.1);color:var(--teal);border:1px solid rgba(26,188,156,0.2)">SUPABASE STORAGE</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="flow-node" style="background:rgba(212,168,83,0.15);color:var(--gold);border-color:rgba(212,168,83,0.5)">👁️</div>
+        <div class="flow-content">
+          <div class="flow-title">Step 4 — Manager Agent creates pending post + fires Slack card ✦ NEW</div>
+          <div class="flow-desc">
+            Fetches asset + content brief from Supabase<br>
+            Calculates optimal next posting slot (Instagram: 5:30pm / 10:30pm / 1:30am IST · Facebook: 4:30pm / 8:30pm / 12:30am IST)<br>
+            Inserts <code>scheduled_posts</code> row with <code>status = 'pending_approval'</code><br>
+            POSTs Block Kit message to Slack <code>#godseyeIQ</code> with Approve ✅ / Reject ❌ buttons<br>
+            Saves <code>slack_message_ts</code> + <code>slack_channel_id</code> to row for later update
+          </div>
+          <span class="flow-tag" style="background:rgba(212,168,83,0.12);color:var(--gold);border:1px solid rgba(212,168,83,0.3)">MANAGER AGENT</span>
+          <span class="flow-tag" style="background:rgba(212,168,83,0.12);color:var(--gold);border:1px solid rgba(212,168,83,0.3)">SLACK API</span>
+          <span class="flow-tag" style="background:rgba(212,168,83,0.12);color:var(--gold);border:1px solid rgba(212,168,83,0.3)">BLOCK KIT</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="flow-node" style="background:rgba(74,158,255,0.15);color:var(--blue);border-color:rgba(74,158,255,0.4)">💬</div>
+        <div class="flow-content">
+          <div class="flow-title">Step 5 — Human reviews and approves / rejects in Slack</div>
+          <div class="flow-desc">
+            Sunny clicks <strong>Approve</strong> or <strong>Reject</strong> on the Slack card<br>
+            Slack POSTs to Vercel <code>/api/webhooks/slack</code><br>
+            Vercel verifies HMAC-SHA256 signature using <code>SLACK_SIGNING_SECRET</code> (replay attack protection)<br>
+            <strong>If Approved:</strong> DB updates to <code>status = 'scheduled'</code>, <code>approval_status = 'approved'</code> · Triggers QStash → Scheduler<br>
+            <strong>If Rejected:</strong> DB updates to <code>status = 'rejected'</code> · Slack card updates with ❌<br>
+            Dashboard "Awaiting Approval" counter updates in real-time
+          </div>
+          <span class="flow-tag" style="background:rgba(74,158,255,0.1);color:var(--blue);border:1px solid rgba(74,158,255,0.2)">SLACK INTERACTIVE</span>
+          <span class="flow-tag" style="background:rgba(74,158,255,0.1);color:var(--blue);border:1px solid rgba(74,158,255,0.2)">VERCEL WEBHOOK</span>
+          <span class="flow-tag" style="background:rgba(74,158,255,0.1);color:var(--blue);border:1px solid rgba(74,158,255,0.2)">HMAC VERIFY</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-node" style="background:rgba(76,175,125,0.15);color:var(--green);border-color:rgba(76,175,125,0.4)">📅</div>
+        <div class="flow-content">
+          <div class="flow-title">Step 6 — Scheduler Agent publishes to Facebook + Instagram</div>
+          <div class="flow-desc">
+            Fires every 15 minutes via QStash cron<br>
+            Queries <code>scheduled_posts</code> WHERE <code>status = 'scheduled'</code> AND <code>platform IN ('instagram','facebook')</code> AND <code>scheduled_at &lt;= now() + 15min</code><br>
+            Calls <strong>Ayrshare API</strong> to publish media + caption + hashtags<br>
+            Updates post status to <code>published</code> · Logs result to Supabase
+          </div>
+          <span class="flow-tag" style="background:rgba(76,175,125,0.1);color:var(--green);border:1px solid rgba(76,175,125,0.2)">SCHEDULER AGENT</span>
+          <span class="flow-tag" style="background:rgba(76,175,125,0.1);color:var(--green);border:1px solid rgba(76,175,125,0.2)">AYRSHARE API</span>
+          <span class="flow-tag" style="background:rgba(76,175,125,0.1);color:var(--green);border:1px solid rgba(76,175,125,0.2)">INSTAGRAM + FACEBOOK</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════ AGENTS ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Agent Workforce — 4 Autonomous Agents</div>
+
+    <div class="agents-grid">
+
+      <!-- Research -->
+      <div class="agent-card research">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(155,89,182,0.15);border:1px solid rgba(155,89,182,0.3)">🔬</div>
+          <div>
+            <div class="agent-name">Research Agent</div>
+            <div class="agent-role">TREND ANALYSIS · BRIEF GENERATION</div>
+          </div>
+        </div>
+        <div class="agent-desc">Monitors social media trends for Shilajit and Ayurvedic wellness. Scrapes competitor content via Apify, runs Perplexity AI deep research, synthesises findings into structured content briefs for Instagram and Facebook.</div>
+        <div class="agent-details">
+          <div class="agent-detail"><span class="detail-key">Trigger</span><span class="detail-val">Vercel daily cron → QStash → /agents/research</span></div>
+          <div class="agent-detail"><span class="detail-key">Output</span><span class="detail-val">content_briefs rows (status: pending)</span></div>
+          <div class="agent-detail"><span class="detail-key">AI</span><span class="detail-val">Perplexity AI · Apify web scraper</span></div>
+          <div class="agent-detail"><span class="detail-key">Platforms</span><span class="detail-val">instagram | facebook (Phase 1)</span></div>
+        </div>
+      </div>
+
+      <!-- Creative -->
+      <div class="agent-card creative">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(230,126,34,0.15);border:1px solid rgba(230,126,34,0.3)">🎨</div>
+          <div>
+            <div class="agent-name">Creative Agent</div>
+            <div class="agent-role">PROMPT ENGINEERING · MEDIA GENERATION</div>
+          </div>
+        </div>
+        <div class="agent-desc">Takes research briefs and crafts platform-optimised prompts using Gemini. Routes to the best Fal.ai model per content type. Submits async generation jobs and tracks them. Handles Fal.ai webhook on completion.</div>
+        <div class="agent-details">
+          <div class="agent-detail"><span class="detail-key">Trigger</span><span class="detail-val">Auto-picks pending briefs (max 3)</span></div>
+          <div class="agent-detail"><span class="detail-key">Models</span><span class="detail-val">Kling 2.1 (video) · Veo 3 · Flux Dev (image)</span></div>
+          <div class="agent-detail"><span class="detail-key">AI</span><span class="detail-val">Google Gemini · Fal.ai async queue</span></div>
+          <div class="agent-detail"><span class="detail-key">Output</span><span class="detail-val">assets table rows + Supabase Storage files</span></div>
+        </div>
+      </div>
+
+      <!-- Manager -->
+      <div class="agent-card manager">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(212,168,83,0.15);border:1px solid rgba(212,168,83,0.3)">👁️</div>
+          <div>
+            <div class="agent-name">Manager Agent</div>
+            <div class="agent-role">HUMAN APPROVAL GATE · SLACK INTEGRATION</div>
+          </div>
+          <div class="agent-new">✦ NEW</div>
+        </div>
+        <div class="agent-desc">The human-in-the-loop gatekeeper. Every piece of AI-generated content must pass through the Manager Agent before it can be scheduled. Sends interactive Block Kit approval cards to Slack. Nothing posts without explicit approval from Sunny.</div>
+        <div class="agent-details">
+          <div class="agent-detail"><span class="detail-key">Trigger</span><span class="detail-val">fal-complete webhook internally calls /agents/manager</span></div>
+          <div class="agent-detail"><span class="detail-key">Slack App</span><span class="detail-val">godseyeIQ · Channel: C0ANRN5U1ME</span></div>
+          <div class="agent-detail"><span class="detail-key">DB Write</span><span class="detail-val">scheduled_posts (status: pending_approval)</span></div>
+          <div class="agent-detail"><span class="detail-key">Saves</span><span class="detail-val">slack_message_ts + slack_channel_id for card updates</span></div>
+        </div>
+      </div>
+
+      <!-- Scheduler -->
+      <div class="agent-card scheduler">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(26,188,156,0.15);border:1px solid rgba(26,188,156,0.3)">📅</div>
+          <div>
+            <div class="agent-name">Scheduler Agent</div>
+            <div class="agent-role">PUBLISHING · AYRSHARE · POST TRACKING</div>
+          </div>
+        </div>
+        <div class="agent-desc">The final publishing step. Runs every 15 minutes, picks up approved posts whose scheduled_at time has arrived, and publishes them via Ayrshare to Instagram and Facebook. Only processes platform = instagram or facebook.</div>
+        <div class="agent-details">
+          <div class="agent-detail"><span class="detail-key">Trigger</span><span class="detail-val">Every 15min cron + on-approval QStash push</span></div>
+          <div class="agent-detail"><span class="detail-key">Filter</span><span class="detail-val">status='scheduled' AND platform IN (instagram,facebook)</span></div>
+          <div class="agent-detail"><span class="detail-key">Publisher</span><span class="detail-val">Ayrshare API (multi-platform social API)</span></div>
+          <div class="agent-detail"><span class="detail-key">Output</span><span class="detail-val">status → 'published' · ayrshare_post_id saved</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════ SLACK PREVIEW ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Slack Approval Card — Block Kit Preview</div>
+
+    <div class="slack-preview">
+      <div class="slack-header">
+        <div class="slack-app-icon">👁</div>
+        <div>
+          <div class="slack-app-name">godseyeIQ</div>
+          <div class="slack-app-sub">RoyalishVeda Manager Agent · #content-approvals</div>
+        </div>
+      </div>
+      <div class="slack-body">
+        <div class="slack-block-header">📸 New Content Ready for Approval</div>
+        <div class="slack-fields">
+          <div><div class="slack-field-key">Platform</div><div class="slack-field-val">📸 Instagram</div></div>
+          <div><div class="slack-field-key">Scheduled For</div><div class="slack-field-val">21 Mar 2026, 10:30 PM IST</div></div>
+          <div><div class="slack-field-key">Content Type</div><div class="slack-field-val">video / reel</div></div>
+          <div><div class="slack-field-key">Keywords</div><div class="slack-field-val">shilajit, ayurveda, wellness</div></div>
+        </div>
+        <hr class="slack-divider">
+        <div style="font-family:sans-serif;font-size:12px;font-weight:700;color:#e8e8e8;margin-bottom:8px">Caption Preview</div>
+        <div class="slack-caption">Unlock the ancient power of pure Himalayan Shilajit. 🏔️ Each drop carries 85+ minerals and millennia of natural wisdom. Our gold-grade resin is third-party lab tested for fulvic acid purity. No fillers. No shortcuts. Just nature's most potent adaptogen. ✨ #ShilajitBenefits #AyurvedicWellness #RoyalishVeda</div>
+        <div style="font-family:sans-serif;font-size:12px;color:#72767d;margin-bottom:10px">📎 View media</div>
+        <hr class="slack-divider">
+        <div class="slack-actions">
+          <button class="slack-btn slack-btn-approve">✅  Approve &amp; Schedule</button>
+          <button class="slack-btn slack-btn-reject">❌  Reject</button>
+        </div>
+        <div class="slack-context">Post ID: <code>a3f7c21d-...</code> · Asset ID: <code>b8e2d94c-...</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ DATABASE SCHEMA ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Supabase PostgreSQL — Database Schema</div>
+
+    <!-- scheduled_posts -->
+    <div class="db-table">
+      <div class="db-table-header">
+        📋 scheduled_posts <span>Core approval + publishing table</span>
+      </div>
+      <div class="db-cols">
+        <div class="db-col"><span class="col-name">id</span><span class="col-type">uuid</span><span class="col-desc">Primary key, auto-generated</span><span class="col-tag tag-pk">PK</span></div>
+        <div class="db-col"><span class="col-name">asset_id</span><span class="col-type">uuid</span><span class="col-desc">Foreign key → assets.id</span><span class="col-tag tag-fk">FK</span></div>
+        <div class="db-col"><span class="col-name">platform</span><span class="col-type">text</span><span class="col-desc">instagram | facebook (CHECK constraint)</span><span class="col-tag tag-idx">IDX</span></div>
+        <div class="db-col"><span class="col-name">status</span><span class="col-type">text</span><span class="col-desc">pending_approval | scheduled | published | rejected | failed</span><span class="col-tag tag-idx">IDX</span></div>
+        <div class="db-col"><span class="col-name">approval_status</span><span class="col-type">text</span><span class="col-desc">pending_review | approved | rejected</span><span class="col-tag tag-new">NEW</span></div>
+        <div class="db-col"><span class="col-name">slack_message_ts</span><span class="col-type">text</span><span class="col-desc">Slack message timestamp (for card updates)</span><span class="col-tag tag-new">NEW</span></div>
+        <div class="db-col"><span class="col-name">slack_channel_id</span><span class="col-type">text</span><span class="col-desc">Slack channel ID (C0ANRN5U1ME)</span><span class="col-tag tag-new">NEW</span></div>
+        <div class="db-col"><span class="col-name">rejection_reason</span><span class="col-type">text</span><span class="col-desc">Optional rejection note from approver</span><span class="col-tag tag-new">NEW</span></div>
+        <div class="db-col"><span class="col-name">approved_by</span><span class="col-type">text</span><span class="col-desc">Slack user ID who approved/rejected</span><span class="col-tag tag-new">NEW</span></div>
+        <div class="db-col"><span class="col-name">reviewed_at</span><span class="col-type">timestamptz</span><span class="col-desc">Timestamp of approval/rejection decision</span><span class="col-tag tag-new">NEW</span></div>
+        <div class="db-col"><span class="col-name">scheduled_at</span><span class="col-type">timestamptz</span><span class="col-desc">Optimal posting time (UTC)</span><span class="col-tag tag-idx">IDX</span></div>
+        <div class="db-col"><span class="col-name">caption</span><span class="col-type">text</span><span class="col-desc">Full post caption with hashtags</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">ayrshare_post_id</span><span class="col-type">text</span><span class="col-desc">Returned by Ayrshare on successful publish</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+      </div>
+    </div>
+
+    <!-- assets -->
+    <div class="db-table">
+      <div class="db-table-header">
+        🖼️ assets <span>Generated media files + captions</span>
+      </div>
+      <div class="db-cols">
+        <div class="db-col"><span class="col-name">id</span><span class="col-type">uuid</span><span class="col-desc">Primary key</span><span class="col-tag tag-pk">PK</span></div>
+        <div class="db-col"><span class="col-name">brief_id</span><span class="col-type">uuid</span><span class="col-desc">Foreign key → content_briefs.id</span><span class="col-tag tag-fk">FK</span></div>
+        <div class="db-col"><span class="col-name">fal_request_id</span><span class="col-type">text</span><span class="col-desc">Fal.ai async job reference ID</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">fal_model</span><span class="col-type">text</span><span class="col-desc">kling-video-v2.1 | veo3 | flux-dev</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">storage_url</span><span class="col-type">text</span><span class="col-desc">Supabase Storage public URL</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">platform</span><span class="col-type">text</span><span class="col-desc">instagram | facebook</span><span class="col-tag tag-idx">IDX</span></div>
+        <div class="db-col"><span class="col-name">asset_type</span><span class="col-type">text</span><span class="col-desc">image | video | reel</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">caption</span><span class="col-type">text</span><span class="col-desc">AI-generated caption</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">hashtags</span><span class="col-type">text[]</span><span class="col-desc">Array of hashtags</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+      </div>
+    </div>
+
+    <!-- content_briefs -->
+    <div class="db-table">
+      <div class="db-table-header">
+        📝 content_briefs <span>Research output — feeds creative agent</span>
+      </div>
+      <div class="db-cols">
+        <div class="db-col"><span class="col-name">id</span><span class="col-type">uuid</span><span class="col-desc">Primary key</span><span class="col-tag tag-pk">PK</span></div>
+        <div class="db-col"><span class="col-name">platform</span><span class="col-type">text</span><span class="col-desc">instagram | facebook</span><span class="col-tag tag-idx">IDX</span></div>
+        <div class="db-col"><span class="col-name">trend_summary</span><span class="col-type">text</span><span class="col-desc">Perplexity AI trend analysis</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">keywords</span><span class="col-type">text[]</span><span class="col-desc">Top trending keywords to target</span><span class="col-tag" style="color:var(--text-muted)">—</span></div>
+        <div class="db-col"><span class="col-name">status</span><span class="col-type">text</span><span class="col-desc">pending | in_progress | completed</span><span class="col-tag tag-idx">IDX</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════ AUTH ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Authentication — Google SSO + Middleware Protection</div>
+
+    <div class="auth-flow">
+      <div class="auth-step">
+        <div class="auth-step-icon">🌐</div>
+        <div class="auth-step-label">User visits /dashboard</div>
+        <div class="auth-step-note">Any route under /dashboard/*</div>
+      </div>
+      <div class="auth-arrow">→</div>
+      <div class="auth-step">
+        <div class="auth-step-icon">🛡️</div>
+        <div class="auth-step-label">Next.js Middleware</div>
+        <div class="auth-step-note">Checks JWT token<br>No token → /login</div>
+      </div>
+      <div class="auth-arrow">→</div>
+      <div class="auth-step">
+        <div class="auth-step-icon">🔐</div>
+        <div class="auth-step-label">Login Page /login</div>
+        <div class="auth-step-note">Dark luxury UI<br>Google SSO button</div>
+      </div>
+      <div class="auth-arrow">→</div>
+      <div class="auth-step">
+        <div class="auth-step-icon">🔵</div>
+        <div class="auth-step-label">Google OAuth 2.0</div>
+        <div class="auth-step-note">Client ID verified<br>Redirect URI callback</div>
+      </div>
+      <div class="auth-arrow">→</div>
+      <div class="auth-step">
+        <div class="auth-step-icon">✅</div>
+        <div class="auth-step-label">Allowlist Check</div>
+        <div class="auth-step-note">ALLOWED_EMAILS<br>sunny@spunkads.com</div>
+      </div>
+      <div class="auth-arrow">→</div>
+      <div class="auth-step">
+        <div class="auth-step-icon">📊</div>
+        <div class="auth-step-label">Dashboard Access</div>
+        <div class="auth-step-note">JWT session 30 days<br>User avatar + logout</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="infra-card">
+        <div class="infra-card-title">NEXTAUTH CONFIG</div>
+        <div class="infra-line"><span>Provider</span><strong>GoogleProvider</strong></div>
+        <div class="infra-line"><span>Strategy</span><strong>JWT (no DB)</strong></div>
+        <div class="infra-line"><span>Session maxAge</span><strong>30 days</strong></div>
+        <div class="infra-line"><span>Callback</span><strong>/api/auth/callback/google</strong></div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-card-title">GOOGLE OAUTH APP</div>
+        <div class="infra-line"><span>App Name</span><strong>RoyalishVeda Dashboard</strong></div>
+        <div class="infra-line"><span>Audience</span><strong>External</strong></div>
+        <div class="infra-line"><span>GCP Project</span><strong>project-af0af023</strong></div>
+        <div class="infra-line"><span>Status</span><strong style="color:var(--green)">✓ Enabled</strong></div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-card-title">PROTECTION SCOPE</div>
+        <div class="infra-line"><span>Protected</span><strong>/dashboard/**</strong></div>
+        <div class="infra-line"><span>Public</span><strong>/login, /api/auth/**</strong></div>
+        <div class="infra-line"><span>Webhook</span><strong>/api/webhooks/slack</strong></div>
+        <div class="infra-line"><span>Allowlist</span><strong>sunny@spunkads.com</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ PLATFORMS ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Phase 1 Target Platforms</div>
+    <div class="platforms-grid">
+      <div class="platform-card">
+        <div class="platform-icon">📸</div>
+        <div>
+          <div class="platform-name" style="color:#e1306c">Instagram</div>
+          <div class="platform-detail">Content: Reels · Lifestyle images · Carousel</div>
+          <div class="platform-detail">Model: Kling 2.1 (video) · Flux Dev (image)</div>
+          <div class="platform-detail">Max size: 50MB video · 8MB image</div>
+          <div style="margin-top:10px;font-family:'Courier New',monospace;font-size:11px;color:var(--text-muted)">Optimal UTC posting slots (IST offset +5:30)</div>
+          <div class="platform-hours">
+            <span class="hour-chip">12:00 UTC → 5:30 PM IST</span>
+            <span class="hour-chip">17:00 UTC → 10:30 PM IST</span>
+            <span class="hour-chip">20:00 UTC → 1:30 AM IST</span>
+          </div>
+        </div>
+      </div>
+      <div class="platform-card">
+        <div class="platform-icon">📘</div>
+        <div>
+          <div class="platform-name" style="color:#1877f2">Facebook</div>
+          <div class="platform-detail">Content: Lifestyle images · Short video clips</div>
+          <div class="platform-detail">Model: Flux Dev (image) · Veo 3 (video)</div>
+          <div class="platform-detail">Max size: 100MB video · 10MB image</div>
+          <div style="margin-top:10px;font-family:'Courier New',monospace;font-size:11px;color:var(--text-muted)">Optimal UTC posting slots (IST offset +5:30)</div>
+          <div class="platform-hours">
+            <span class="hour-chip">11:00 UTC → 4:30 PM IST</span>
+            <span class="hour-chip">15:00 UTC → 8:30 PM IST</span>
+            <span class="hour-chip">19:00 UTC → 12:30 AM IST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ TECH STACK ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Full Tech Stack</div>
+    <div class="tech-grid">
+
+      <div class="tech-card">
+        <div class="tech-category">Frontend / Dashboard</div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--blue)"></div><div><div class="tech-name">Next.js 14</div><div class="tech-note">App Router · TypeScript</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--blue)"></div><div><div class="tech-name">NextAuth.js v4</div><div class="tech-note">Google SSO · JWT strategy</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--blue)"></div><div><div class="tech-name">Tailwind CSS</div><div class="tech-note">Dark luxury UI theme</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--blue)"></div><div><div class="tech-name">Vercel</div><div class="tech-note">Edge deployment · Cron jobs</div></div></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-category">Backend / Workers</div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--teal)"></div><div><div class="tech-name">Node.js 20 + Express</div><div class="tech-note">ESM · express-async-errors</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--teal)"></div><div><div class="tech-name">Google Cloud Run</div><div class="tech-note">3600s timeout · scale-to-zero</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--teal)"></div><div><div class="tech-name">Docker (Alpine)</div><div class="tech-note">linux/amd64 · ffmpeg included</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--teal)"></div><div><div class="tech-name">ffmpeg</div><div class="tech-note">Video/image compression</div></div></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-category">AI / Media Generation</div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--purple)"></div><div><div class="tech-name">Fal.ai</div><div class="tech-note">Async media generation queue</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--purple)"></div><div><div class="tech-name">Kling Video v2.1</div><div class="tech-note">Instagram Reels generation</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--purple)"></div><div><div class="tech-name">Flux Dev</div><div class="tech-note">High-quality image generation</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--purple)"></div><div><div class="tech-name">Google Gemini</div><div class="tech-note">Prompt engineering · captions</div></div></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-category">Data / Storage</div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--green)"></div><div><div class="tech-name">Supabase PostgreSQL</div><div class="tech-note">Main DB · Row Level Security</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--green)"></div><div><div class="tech-name">Supabase Storage</div><div class="tech-note">Media files CDN</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--green)"></div><div><div class="tech-name">Upstash QStash</div><div class="tech-note">Serverless message queue</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--green)"></div><div><div class="tech-name">Google Container Registry</div><div class="tech-note">gcr.io Docker image store</div></div></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-category">Integrations</div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--gold)"></div><div><div class="tech-name">Slack Block Kit</div><div class="tech-note">godseyeIQ app · approval cards</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--gold)"></div><div><div class="tech-name">Ayrshare</div><div class="tech-note">Social publishing API</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--gold)"></div><div><div class="tech-name">Apify</div><div class="tech-note">Web scraping · trend data</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--gold)"></div><div><div class="tech-name">Perplexity AI</div><div class="tech-note">Deep research · trend analysis</div></div></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-category">Security</div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--red)"></div><div><div class="tech-name">HMAC-SHA256</div><div class="tech-note">Slack signing secret verify</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--red)"></div><div><div class="tech-name">QStash JWT</div><div class="tech-note">Signed queue messages</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--red)"></div><div><div class="tech-name">Google OAuth 2.0</div><div class="tech-note">Email allowlist enforcement</div></div></div>
+        <div class="tech-item"><div class="tech-dot" style="background:var(--red)"></div><div><div class="tech-name">Cloud Run no-public-auth</div><div class="tech-note">--no-allow-unauthenticated</div></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════ ENV VARS ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Environment Variables — Deployment Map</div>
+    <div class="env-grid">
+
+      <div class="env-group">
+        <div class="env-group-title">Vercel — Production</div>
+        <div class="env-item"><span class="env-key">GOOGLE_CLIENT_ID</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">GOOGLE_CLIENT_SECRET</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">NEXTAUTH_SECRET</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">NEXTAUTH_URL</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">ALLOWED_EMAILS</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">SLACK_BOT_TOKEN</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">SLACK_SIGNING_SECRET</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">SLACK_CHANNEL_ID</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">SUPABASE_URL</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">SUPABASE_ANON_KEY</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">QSTASH_TOKEN</span><span class="env-host">vercel</span></div>
+        <div class="env-item"><span class="env-key">CLOUD_RUN_URL</span><span class="env-host">vercel</span></div>
+      </div>
+
+      <div class="env-group">
+        <div class="env-group-title">Cloud Run — Workers</div>
+        <div class="env-item"><span class="env-key">SLACK_BOT_TOKEN</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">SLACK_CHANNEL_ID</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">SLACK_SIGNING_SECRET</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">SUPABASE_URL</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">SUPABASE_SERVICE_ROLE_KEY</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">FAL_KEY</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">GEMINI_API_KEY</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">AYRSHARE_API_KEY</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">APIFY_API_TOKEN</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">PERPLEXITY_API_KEY</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">QSTASH_CURRENT_SIGNING_KEY</span><span class="env-host">cloud run</span></div>
+        <div class="env-item"><span class="env-key">CLOUD_RUN_URL</span><span class="env-host">cloud run</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════ INFRA SPECS ════════════════════ -->
+  <div class="section">
+    <div class="section-title">Infrastructure Specifications</div>
+    <div class="infra-row">
+      <div class="infra-card">
+        <div class="infra-card-title">CLOUD RUN SERVICE</div>
+        <div class="infra-line"><span>Service Name</span><strong>royalishveda-agents</strong></div>
+        <div class="infra-line"><span>Region</span><strong>us-central1</strong></div>
+        <div class="infra-line"><span>Memory</span><strong>2 GiB</strong></div>
+        <div class="infra-line"><span>CPU</span><strong>2 vCPU</strong></div>
+        <div class="infra-line"><span>Timeout</span><strong>3600s</strong></div>
+        <div class="infra-line"><span>Concurrency</span><strong>10</strong></div>
+        <div class="infra-line"><span>Min Instances</span><strong>0 (scale-to-zero)</strong></div>
+        <div class="infra-line"><span>Max Instances</span><strong>10</strong></div>
+        <div class="infra-line"><span>Auth</span><strong>No public access</strong></div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-card-title">VERCEL PROJECT</div>
+        <div class="infra-line"><span>Project</span><strong>royalishveda-vercel</strong></div>
+        <div class="infra-line"><span>URL</span><strong>royalishveda-vercel.vercel.app</strong></div>
+        <div class="infra-line"><span>Framework</span><strong>Next.js 14</strong></div>
+        <div class="infra-line"><span>Runtime</span><strong>Node.js 20</strong></div>
+        <div class="infra-line"><span>Cron</span><strong>Vercel Cron Jobs</strong></div>
+        <div class="infra-line"><span>Auth</span><strong>NextAuth + Google SSO</strong></div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-card-title">SUPABASE PROJECT</div>
+        <div class="infra-line"><span>Project Ref</span><strong>abpgxgwqlpijkmnefbsx</strong></div>
+        <div class="infra-line"><span>Region</span><strong>us-east-1</strong></div>
+        <div class="infra-line"><span>Tables</span><strong>content_briefs, assets, scheduled_posts</strong></div>
+        <div class="infra-line"><span>Storage</span><strong>Media CDN bucket</strong></div>
+        <div class="infra-line"><span>Migration</span><strong>003_manager_approval.sql</strong></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════ FOOTER ════════════════════ -->
+<div class="footer">
+  <span>ROYALISHVEDA · AGENTIC SOCIAL MEDIA SYSTEM · v2.0</span>
+  <span>Manager Agent · Google SSO · Facebook + Instagram · March 2026</span>
+  <span>GCP PROJECT-AF0AF023 · VERCEL · SUPABASE</span>
+</div>
+
+</body>
+</html>

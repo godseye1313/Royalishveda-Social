@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables - NEVER commit these!
+.env
+.env.local
+.env.*.local
+.env.setup
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Misc
+*.tgz
+*.tar.gz
+.cache/
+temp/
+tmp/
+
+# Cloud Run / GCP
+*.service-account.json
+key.json
+credentials.json
+
+# Royalishveda specific
+royalishveda-agents/web/.next/
+royalishveda-vercel/.next/
+royalishveda-dashboard/.next/
+royalishveda-workers/dist/
+
+# Archives
+*.tar.gz
+*.zip
+
+# Session memory (may contain sensitive data)
+session_memory.md

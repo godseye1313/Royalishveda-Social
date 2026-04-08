@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-brand-black text-ink-primary font-sans;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-brand-border rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-brand-gold-dark; }
+}
+
+@layer components {
+  /* ── Gold shimmer text ─────────────────────────────────── */
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #C9A84C 0%, #E8C87A 50%, #C9A84C 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Card surface ──────────────────────────────────────── */
+  .card {
+    @apply bg-brand-surface border border-brand-border rounded-xl shadow-surface-sm;
+  }
+
+  .card-elevated {
+    @apply bg-brand-surface2 border border-brand-border rounded-xl shadow-surface-md;
+  }
+
+  /* ── Gold button ───────────────────────────────────────── */
+  .btn-gold {
+    @apply bg-brand-gold text-ink-inverse font-semibold px-4 py-2 rounded-lg
+           hover:bg-brand-gold-light transition-all duration-150
+           active:bg-brand-gold-dark shadow-gold-glow;
+  }
+
+  /* ── Status dot ────────────────────────────────────────── */
+  .status-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+  }
+  .status-dot.ok      { @apply bg-status-ok; }
+  .status-dot.error   { @apply bg-status-error; }
+  .status-dot.warn    { @apply bg-status-warn; }
+  .status-dot.idle    { @apply bg-status-idle; }
+  .status-dot.running { @apply bg-status-running animate-pulse; }
+}

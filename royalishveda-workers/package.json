@@ -1,0 +1,25 @@
+{
+  "name": "royalishveda-workers",
+  "version": "1.0.0",
+  "description": "RoyalishVeda Cloud Run Agent Workers — Layer 3",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build": "echo 'No build step — pure ESM'"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.3",
+    "@upstash/qstash": "^2.10.1",
+    "@fal-ai/serverless-client": "^0.15.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "apify-client": "^2.12.2",
+    "axios": "^1.8.4",
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1"
+  }
+}
